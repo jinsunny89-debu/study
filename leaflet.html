@@ -439,6 +439,10 @@
         <input type="text" id="web" maxlength="40">
       </div>
     </div>
+    <div class="field">
+      <label for="tel">전화번호</label>
+      <input type="text" id="tel" maxlength="30">
+    </div>
   </aside>
 
   <!-- ===== 미리보기 ===== -->
@@ -506,6 +510,7 @@
     benefit: "12월 31일까지 구매하면\n교체 필터 1세트 무료 증정",
     ctaBtn: "가까운 매장에서 지금 체험하기",
     phone: "고객센터 1588-0000",
+    tel: "1588-1119",
     web: "www.malgeumsum.example"
   };
 
@@ -620,7 +625,7 @@
 
     const contact = $("pvContact");
     contact.innerHTML = "";
-    [v("phone"), v("web")].filter(Boolean).forEach(t => {
+    [v("phone"), v("tel"), v("web")].filter(Boolean).forEach(t => {
       const s = document.createElement("span");
       s.textContent = t;
       contact.appendChild(s);
@@ -656,7 +661,7 @@
 
   function fill(d) {
     ["tag", "headline", "subcopy", "nameEn", "name", "specs",
-     "priceOld", "priceNow", "benefit", "ctaBtn", "phone", "web"]
+     "priceOld", "priceNow", "benefit", "ctaBtn", "phone", "tel", "web"]
       .forEach(k => { $(k).value = d[k] || ""; });
     featFields.forEach((f, i) => {
       f.title.value = d.features?.[i]?.title || "";
