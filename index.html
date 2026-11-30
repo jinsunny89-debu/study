@@ -249,6 +249,43 @@
     word-break: keep-all;
   }
 
+  .recommend {
+    border-top: 1px solid var(--line);
+  }
+  .recommend ul {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 520px;
+    display: grid;
+    gap: 12px;
+  }
+  .recommend li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 15px;
+    word-break: keep-all;
+  }
+  .recommend li .check {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .recommend li.empty { border-style: dashed; justify-content: center; }
+
   .summary {
     background: #faf8f4;
     text-align: center;
@@ -336,6 +373,11 @@
     </div>
 
     <div class="field">
+      <label for="recommend">이런 분께 추천합니다 <span class="hint">한 줄에 하나씩</span></label>
+      <textarea id="recommend" rows="4"></textarea>
+    </div>
+
+    <div class="field">
       <label for="caution">주의사항 <span class="hint">한 줄에 하나씩</span></label>
       <textarea id="caution" rows="6"></textarea>
     </div>
@@ -367,6 +409,14 @@
           <h3 id="pvUspHeading"></h3>
         </div>
         <div class="usp-list" id="pvUspList"></div>
+      </section>
+
+      <section class="section recommend" id="pvRecommendSection">
+        <div class="section-title">
+          <div class="en">RECOMMENDED FOR</div>
+          <h3>이런 분께 추천합니다</h3>
+        </div>
+        <ul id="pvRecommend"></ul>
       </section>
 
       <section class="section summary" id="pvSummary">
@@ -402,6 +452,11 @@
       { title: "통째로 물세척하는 분리형 물통",
         desc: "물통과 분무구가 완전히 분리되어 구석구석 씻을 수 있어요. 물때 걱정 없이 위생적으로 관리하세요." }
     ],
+    recommend:
+      "사무실 공기가 건조해 눈과 목이 자주 칼칼한 분\n" +
+      "콘센트 위치에 상관없이 가습기를 두고 싶은 분\n" +
+      "잘 때 작은 소음에도 쉽게 깨는 분\n" +
+      "세척이 번거로워 가습기를 방치해 본 적 있는 분",
     caution:
       "정제수 또는 끓여서 식힌 물만 사용해 주세요.\n" +
       "아로마 오일 등 첨가제를 넣으면 고장의 원인이 될 수 있습니다.\n" +
@@ -499,6 +554,28 @@
       count ? `${name || "이 제품"}을(를) 선택해야 하는 ${count}가지 이유`
             : `${name || "이 제품"}을(를) 선택해야 하는 이유`;
 
+    // 이런 분께 추천합니다
+    const recs = $("recommend").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const rul = $("pvRecommend");
+    rul.innerHTML = "";
+    if (recs.length === 0) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "추천 대상을 입력하면 이곳에 표시됩니다.";
+      rul.appendChild(li);
+    } else {
+      recs.forEach(t => {
+        const li = document.createElement("li");
+        const check = document.createElement("span");
+        check.className = "check";
+        check.textContent = "✓";
+        const text = document.createElement("span");
+        text.textContent = t;
+        li.append(check, text);
+        rul.appendChild(li);
+      });
+    }
+
     // 주의사항
     const lines = $("caution").value.split("\n").map(s => s.trim()).filter(Boolean);
     const ul = $("pvCaution");
@@ -525,6 +602,7 @@
       f.desc.value = data.usps[i]?.desc || "";
       f.count.textContent = f.desc.value.length;
     });
+    $("recommend").value = data.recommend;
     $("caution").value = data.caution;
     render();
   }
@@ -540,7 +618,7 @@
   $("btnSample").addEventListener("click", () => { fill(SAMPLE); toast("예시 제품 정보를 다시 넣었어요."); });
   $("btnClear").addEventListener("click", () => {
     if (!confirm("입력한 내용을 모두 지울까요?")) return;
-    fill({ name: "", tagline: "", usps: [], caution: "" });
+    fill({ name: "", tagline: "", usps: [], recommend: "", caution: "" });
     toast("모두 지웠어요.");
   });
 
