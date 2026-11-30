@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>위생 캠페인 카드뉴스 도구</title>
+<style>
+  :root {
+    --bg: #eceff1;
+    --panel: #ffffff;
+    --ink: #1a2530;
+    --muted: #6b7782;
+    --line: #dde3e8;
+    --brand: #23506f;
+    --brand-dark: #173a52;
+    --navy: #142b3d;
+    --paper: #f7f4ee;
+    --accent: #d9603b;
+    --mint: #e4f1ec;
+    --mint-ink: #1f6b55;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .app { display: grid; grid-template-columns: 420px 1fr; height: 100vh; }
+
+  /* ---------- 입력 영역 ---------- */
+  .editor {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 26px 24px 48px;
+    overflow-y: auto;
+  }
+  .editor h1 { font-size: 18px; margin: 0 0 4px; }
+  .editor .sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+  .actions {
+    position: sticky; top: -26px; z-index: 2;
+    background: var(--panel);
+    padding: 10px 0 12px; margin: -10px 0 4px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  }
+  button {
+    font: inherit; font-size: 13px; font-weight: 700;
+    padding: 9px 8px; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #f3f6f8; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  button.primary:hover:not(:disabled) { background: var(--brand-dark); }
+  .count-info { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+
+  .group-title {
+    font-size: 12px; font-weight: 800; color: var(--brand);
+    letter-spacing: .05em; margin: 24px 0 10px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--line);
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .hint { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+  input[type="text"], textarea {
+    width: 100%; font: inherit; font-size: 14px;
+    padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
+    background: #f9fbfc; color: var(--ink);
+  }
+  input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--brand); background: #fff; }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .card-block {
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .card-block.role-product { border-color: #9fcbbb; background: #f6fbf9; }
+  .card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .card-head .no { font-size: 12px; font-weight: 800; color: var(--brand); }
+  .role {
+    font-size: 11px; font-weight: 700; border-radius: 999px;
+    padding: 1px 8px; background: #eef2f5; color: var(--muted);
+  }
+  .role.cover, .role.closing { background: #e3ebf2; color: var(--brand); }
+  .role.product { background: var(--mint); color: var(--mint-ink); }
+  .card-block input { margin-bottom: 6px; font-weight: 700; }
+  .card-block .chars { font-size: 11px; color: var(--muted); text-align: right; margin-top: 3px; }
+  .card-block .chars.warn { color: var(--accent); font-weight: 700; }
+
+  /* ---------- 미리보기 ---------- */
+  .preview { overflow-y: auto; padding: 28px 28px 60px; }
+  .preview-label { font-size: 12px; color: var(--muted); text-align: center; margin: 0 0 14px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  /* 정사각형 카드: 글자 크기는 카드 너비(cqw)에 맞춰 같이 커지고 작아짐 */
+  .card {
+    aspect-ratio: 1 / 1;
+    container-type: inline-size;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(16, 40, 60, .14);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .card-in {
+    height: 100%;
+    padding: 8cqw 8cqw 7cqw;
+    display: flex; flex-direction: column;
+    background: var(--paper); color: var(--navy);
+  }
+  .c-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 3.2cqw; font-weight: 700; letter-spacing: .04em;
+    opacity: .7;
+  }
+  .c-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .c-title {
+    font-size: 7.6cqw; font-weight: 900; line-height: 1.3;
+    letter-spacing: -0.02em; margin: 0 0 4.5cqw;
+    white-space: pre-line; word-break: keep-all;
+  }
+  .c-title::before {
+    content: ""; display: block;
+    width: 9cqw; height: 1cqw; background: var(--accent);
+    margin-bottom: 5cqw; border-radius: 1cqw;
+  }
+  .c-text {
+    font-size: 4.3cqw; line-height: 1.7; margin: 0;
+    white-space: pre-line; word-break: keep-all;
+    color: #33424f;
+  }
+  .c-foot { font-size: 3cqw; opacity: .55; text-align: right; }
+
+  /* 표지 */
+  .card.cover .card-in { background: var(--navy); color: #fff; }
+  .card.cover .c-body { justify-content: flex-end; }
+  .card.cover .c-title { font-size: 10.5cqw; line-height: 1.22; margin-bottom: 5cqw; }
+  .card.cover .c-title::before { width: 12cqw; height: 1.4cqw; margin-bottom: 7cqw; }
+  .card.cover .c-text { color: rgba(255,255,255,.82); font-size: 4.6cqw; }
+  .card.cover .c-foot { text-align: left; margin-top: 6cqw; }
+
+  /* 제품 소개 */
+  .card.product .card-in { background: var(--mint); }
+  .card.product .c-title::before { background: var(--mint-ink); }
+  .card.product .c-text { color: #2c4a40; }
+  .p-name {
+    display: inline-block; align-self: flex-start;
+    font-size: 3.4cqw; font-weight: 800;
+    color: var(--mint-ink); border: 0.35cqw solid var(--mint-ink);
+    border-radius: 999px; padding: 0.8cqw 3cqw; margin-bottom: 4cqw;
+  }
+
+  /* 맺음말 */
+  .card.closing .card-in { background: var(--brand); color: #fff; }
+  .card.closing .c-body { text-align: center; align-items: center; }
+  .card.closing .c-title::before { margin-left: auto; margin-right: auto; background: #f2c9a5; }
+  .card.closing .c-text { color: rgba(255,255,255,.88); }
+
+  .empty { opacity: .4; font-style: italic; }
+
+  @media (max-width: 960px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .editor { border-right: none; border-bottom: 1px solid var(--line); }
+    .actions { top: 0; }
+  }
+
+  /* 인쇄: 카드만, 한 장에 한 카드 */
+  @page { size: 160mm 160mm; margin: 0; }
+  @media print {
+    html, body { height: auto; background: #fff; }
+    .editor, .preview-label { display: none !important; }
+    .app { display: block; height: auto; }
+    .preview { padding: 0; overflow: visible; }
+    .grid { display: block; max-width: none; }
+    .card {
+      width: 160mm; border-radius: 0; box-shadow: none;
+      break-after: page; page-break-after: always;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="editor">
+    <h1>위생 캠페인 카드뉴스 만들기</h1>
+    <p class="sub">왼쪽에 입력하면 오른쪽 카드에 바로 반영됩니다. 카드는 8~10장으로 만들 수 있어요.</p>
+
+    <div class="actions">
+      <button type="button" class="primary" id="btnPrint">인쇄 · PDF</button>
+      <button type="button" id="btnAdd">이야기 장 추가</button>
+      <button type="button" id="btnRemove">이야기 장 빼기</button>
+    </div>
+    <p class="count-info" id="countInfo"></p>
+
+    <div class="group-title">기본 정보</div>
+    <div class="field">
+      <label for="topic">주제 <span class="hint">카드 위쪽에 작게 표시</span></label>
+      <input type="text" id="topic" maxlength="30">
+    </div>
+    <div class="field">
+      <label for="product">제품 이름 <span class="hint">본문에 {제품}이라고 쓰면 이 이름으로 바뀌어요</span></label>
+      <input type="text" id="product" maxlength="30">
+    </div>
+
+    <div class="group-title">카드별 제목 · 본문</div>
+    <div id="cardInputs"></div>
+
+    <button type="button" id="btnSample" style="width:100%;margin-top:6px">노로바이러스 예시 다시 넣기</button>
+  </aside>
+
+  <main class="preview">
+    <div class="preview-label">미리보기 · 정사각형 카드 (1:1)</div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<script>
+  // 예시 내용 (제품명은 지어낸 이름입니다)
+  const SAMPLE = {
+    topic: "겨울철 노로바이러스",
+    product: "맑은손 거품 손세정제",
+    cards: [
+      { title: "겨울이 오면,\n장염도 함께 옵니다",
+        body: "추운 날 더 조용히 퍼지는 노로바이러스 이야기.\n이번 겨울을 건강하게 보내기 위해 꼭 알아야 할 것들을 정리했습니다." },
+      { title: "식중독은\n여름 이야기라고요?",
+        body: "날이 추워지면 음식이 상할 걱정도 줄어든다고 생각하기 쉽습니다. 하지만 겨울은 노로바이러스 식중독이 가장 많아지는 계절입니다." },
+      { title: "추위를 좋아하는\n바이러스",
+        body: "노로바이러스는 낮은 온도에서 오히려 오래 살아남고, 얼려도 사라지지 않습니다. 냉장고와 냉동실이 안전지대가 되어 주지 못하는 이유입니다." },
+      { title: "아주 적은 양으로도\n충분합니다",
+        body: "눈에 보이지도 않는 바이러스 수십 개만으로도 감염될 수 있다고 알려져 있습니다. 손끝에 묻은 작은 흔적 하나가 온 가족의 장염으로 번지기도 합니다." },
+      { title: "하루 이틀 뒤,\n갑자기 시작됩니다",
+        body: "감염되면 보통 하루에서 이틀 뒤 구토와 설사, 복통이 찾아옵니다. 대부분 며칠 안에 낫지만, 어린아이와 어르신은 탈수로 위험해질 수 있습니다." },
+      { title: "나았다고\n끝이 아닙니다",
+        body: "증상이 사라진 뒤에도 한동안 바이러스는 몸 밖으로 나옵니다. 다 나은 줄 알았던 가족이 차린 밥상이 또 다른 감염의 시작이 되기도 합니다." },
+      { title: "문고리, 리모컨,\n엘리베이터 버튼",
+        body: "바이러스는 손이 자주 닿는 물건 표면에서 며칠씩 버팁니다. 그 물건을 만진 손으로 음식을 먹고 얼굴을 만지는 순간, 감염은 생각보다 쉽게 일어납니다." },
+      { title: "소독제만으로는\n부족합니다",
+        body: "노로바이러스는 알코올 손소독제에 잘 없어지지 않는 편입니다. 흐르는 물에 비누로 30초 이상 씻는 것, 그리고 음식을 충분히 익혀 먹는 것이 가장 기본적인 예방법입니다." },
+      { title: "30초를\n습관으로",
+        body: "{제품}은 펌프 한 번에 풍성한 거품이 나와 손가락 사이와 손톱 밑까지 꼼꼼히 닦기 좋습니다. 현관과 주방 가까이에 두면 30초 손 씻기가 조금 더 쉬워집니다." },
+      { title: "이번 겨울은\n건강하게",
+        body: "겨울 장염은 대단한 노력보다 작은 습관으로 막을 수 있습니다. 외출 후, 요리 전, 화장실에 다녀온 뒤, 오늘부터 30초만 손에 양보해 주세요." }
+    ]
+  };
+
+  const MIN = 8, MAX = 10, BODY_SOFT_LIMIT = 120;
+  const $ = (id) => document.getElementById(id);
+  let state = { topic: "", product: "", cards: [] };
+
+  function roleOf(i, n) {
+    if (i === 0) return "cover";
+    if (i === n - 1) return "closing";
+    if (i === n - 2) return "product";
+    return "story";
+  }
+  const ROLE_LABEL = { cover: "표지", closing: "맺음말", product: "제품 소개", story: "이야기" };
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const withProduct = (t) => t.replaceAll("{제품}", state.product || "제품 이름");
+
+  /* ----- 왼쪽 입력란 그리기 ----- */
+  function buildInputs() {
+    const wrap = $("cardInputs");
+    wrap.innerHTML = "";
+    const n = state.cards.length;
+    state.cards.forEach((c, i) => {
+      const role = roleOf(i, n);
+      const block = document.createElement("div");
+      block.className = "card-block role-" + role;
+
+      const head = document.createElement("div");
+      head.className = "card-head";
+      const no = document.createElement("span");
+      no.className = "no";
+      no.textContent = `${i + 1}장`;
+      const tag = document.createElement("span");
+      tag.className = "role " + role;
+      tag.textContent = ROLE_LABEL[role];
+      head.append(no, tag);
+
+      const title = document.createElement("textarea");
+      title.rows = 2;
+      title.style.minHeight = "52px";
+      title.style.fontWeight = "700";
+      title.maxLength = 40;
+      title.placeholder = "제목 (줄바꿈 가능)";
+      title.value = c.title;
+
+      const body = document.createElement("textarea");
+      body.rows = 3;
+      body.placeholder = role === "product"
+        ? "제품을 처음 소개하는 장이에요. {제품}을 쓰면 제품 이름이 들어가요."
+        : "본문 2~3문장";
+      body.value = c.body;
+
+      const chars = document.createElement("div");
+      chars.className = "chars";
+      const updateChars = () => {
+        const len = body.value.length;
+        chars.textContent = `${len}자` + (len > BODY_SOFT_LIMIT ? " · 길면 카드에서 넘칠 수 있어요" : "");
+        chars.classList.toggle("warn", len > BODY_SOFT_LIMIT);
+      };
+      updateChars();
+
+      title.addEventListener("input", () => { c.title = title.value; renderPreview(); });
+      body.addEventListener("input", () => { c.body = body.value; updateChars(); renderPreview(); });
+
+      block.append(head, title, body, chars);
+      wrap.appendChild(block);
+    });
+
+    $("btnAdd").disabled = n >= MAX;
+    $("btnRemove").disabled = n <= MIN;
+    $("countInfo").textContent =
+      `지금 ${n}장 · 1장은 표지, ${n - 1}장은 제품 소개, ${n}장은 맺음말로 자동 배치돼요.`;
+  }
+
+  /* ----- 오른쪽 카드 그리기 ----- */
+  function renderPreview() {
+    const grid = $("grid");
+    grid.innerHTML = "";
+    const n = state.cards.length;
+    state.cards.forEach((c, i) => {
+      const role = roleOf(i, n);
+      const card = document.createElement("article");
+      card.className = "card " + role;
+      const inner = document.createElement("div");
+      inner.className = "card-in";
+
+      const top = document.createElement("div");
+      top.className = "c-top";
+      const t1 = document.createElement("span");
+      t1.textContent = state.topic;
+      const t2 = document.createElement("span");
+      t2.textContent = `${pad(i + 1)} / ${pad(n)}`;
+      top.append(t1, t2);
+
+      const mid = document.createElement("div");
+      mid.className = "c-body";
+      if (role === "product" && state.product) {
+        const pn = document.createElement("div");
+        pn.className = "p-name";
+        pn.textContent = state.product;
+        mid.appendChild(pn);
+      }
+      const h = document.createElement("h2");
+      h.className = "c-title";
+      h.textContent = c.title.trim() || "제목을 입력해 주세요";
+      h.classList.toggle("empty", !c.title.trim());
+      const p = document.createElement("p");
+      p.className = "c-text";
+      p.textContent = c.body.trim() ? withProduct(c.body.trim()) : "본문을 입력해 주세요";
+      p.classList.toggle("empty", !c.body.trim());
+      mid.append(h, p);
+
+      inner.append(top, mid);
+      if (role === "cover") {
+        const foot = document.createElement("div");
+        foot.className = "c-foot";
+        foot.textContent = "옆으로 넘겨 보세요 →";
+        inner.appendChild(foot);
+      }
+      card.appendChild(inner);
+      grid.appendChild(card);
+    });
+  }
+
+  function load(data) {
+    state = JSON.parse(JSON.stringify(data));
+    $("topic").value = state.topic;
+    $("product").value = state.product;
+    buildInputs();
+    renderPreview();
+  }
+
+  $("topic").addEventListener("input", (e) => { state.topic = e.target.value.trim(); renderPreview(); });
+  $("product").addEventListener("input", (e) => { state.product = e.target.value.trim(); renderPreview(); });
+
+  // 이야기 장은 제품 소개 장 바로 앞에 추가/삭제
+  $("btnAdd").addEventListener("click", () => {
+    if (state.cards.length >= MAX) return;
+    state.cards.splice(state.cards.length - 2, 0, { title: "", body: "" });
+    buildInputs(); renderPreview();
+  });
+  $("btnRemove").addEventListener("click", () => {
+    if (state.cards.length <= MIN) return;
+    const idx = state.cards.length - 3;
+    const c = state.cards[idx];
+    if ((c.title || c.body) && !confirm(`${idx + 1}장의 내용을 지울까요?`)) return;
+    state.cards.splice(idx, 1);
+    buildInputs(); renderPreview();
+  });
+  $("btnSample").addEventListener("click", () => {
+    if (confirm("지금 내용을 노로바이러스 예시로 바꿀까요?")) load(SAMPLE);
+  });
+  $("btnPrint").addEventListener("click", () => window.print());
+
+  load(SAMPLE);
+</script>
+</body>
+</html>
