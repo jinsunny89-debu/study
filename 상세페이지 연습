@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제품 상세페이지 초안 도구</title>
+<style>
+  :root {
+    --bg: #f4f2ee;
+    --panel: #ffffff;
+    --ink: #1f1d1a;
+    --muted: #6f6a62;
+    --line: #e3dfd8;
+    --accent: #2f6b4f;
+    --accent-soft: #e6f0ea;
+    --warn: #b4532a;
+    --warn-soft: #fbefe8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    height: 100vh;
+  }
+
+  /* ---------- 입력 영역 ---------- */
+  .editor {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 28px 26px 40px;
+    overflow-y: auto;
+  }
+  .editor h1 {
+    font-size: 18px;
+    margin: 0 0 4px;
+  }
+  .editor .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 24px;
+  }
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .field .hint {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fbfaf8;
+    color: var(--ink);
+    transition: border-color .15s, background .15s;
+  }
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 64px; }
+  .usp-block {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .usp-block .num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .usp-block input { margin-bottom: 6px; }
+  .usp-block textarea { min-height: 52px; }
+  .counter {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 2px;
+  }
+  .buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 26px;
+  }
+  button {
+    flex: 1;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { background: #f6f4f0; }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary:hover { background: #275a42; }
+  .toast {
+    font-size: 12px;
+    color: var(--accent);
+    min-height: 18px;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* ---------- 미리보기 영역 ---------- */
+  .preview-wrap {
+    overflow-y: auto;
+    padding: 32px 24px 60px;
+  }
+  .preview-label {
+    max-width: 720px;
+    margin: 0 auto 10px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    box-shadow: 0 6px 30px rgba(0,0,0,.07);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .hero {
+    background: linear-gradient(160deg, #2f6b4f 0%, #1d4634 100%);
+    color: #fff;
+    text-align: center;
+    padding: 72px 40px 64px;
+  }
+  .hero .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .2em;
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 999px;
+    padding: 4px 14px;
+    margin-bottom: 20px;
+  }
+  .hero h2 {
+    font-size: 38px;
+    line-height: 1.25;
+    margin: 0 0 18px;
+    word-break: keep-all;
+  }
+  .hero .tagline {
+    font-size: 16px;
+    opacity: .85;
+    margin: 0;
+    word-break: keep-all;
+  }
+  .hero .visual {
+    width: 180px;
+    height: 180px;
+    margin: 40px auto 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.1);
+    border: 1px dashed rgba(255,255,255,.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    opacity: .9;
+  }
+
+  .section { padding: 64px 48px; }
+  .section-title {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .section-title .en {
+    font-size: 12px;
+    letter-spacing: .25em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .section-title h3 {
+    font-size: 26px;
+    margin: 6px 0 0;
+    word-break: keep-all;
+  }
+
+  .usp-list { display: grid; gap: 22px; }
+  .usp-card {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 22px;
+    align-items: start;
+    padding: 28px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+  }
+  .usp-card .badge {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .usp-card .badge small {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    opacity: .85;
+  }
+  .usp-card .badge span { font-size: 24px; }
+  .usp-card h4 {
+    font-size: 20px;
+    margin: 4px 0 8px;
+    word-break: keep-all;
+  }
+  .usp-card p {
+    margin: 0;
+    color: #3d4a43;
+    font-size: 15px;
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+
+  .summary {
+    background: #faf8f4;
+    text-align: center;
+  }
+  .summary .pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .summary .pill {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .caution {
+    border-top: 1px solid var(--line);
+  }
+  .caution .box {
+    background: var(--warn-soft);
+    border-left: 4px solid var(--warn);
+    border-radius: 8px;
+    padding: 24px 28px;
+  }
+  .caution .box h4 {
+    color: var(--warn);
+    margin: 0 0 12px;
+    font-size: 16px;
+  }
+  .caution ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    color: #5a4a40;
+  }
+  .caution li { margin-bottom: 6px; word-break: keep-all; }
+
+  .empty {
+    color: #b3ada4;
+    font-style: italic;
+  }
+  .foot {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 22px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .editor { border-right: none; border-bottom: 1px solid var(--line); }
+    .preview-wrap { overflow: visible; }
+    .section { padding: 48px 24px; }
+    .hero h2 { font-size: 30px; }
+    .usp-card { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 입력 ===== -->
+  <aside class="editor">
+    <h1>상세페이지 초안 만들기</h1>
+    <p class="sub">왼쪽에 입력하면 오른쪽 미리보기에 바로 반영됩니다.</p>
+
+    <div class="field">
+      <label for="name">제품명</label>
+      <input type="text" id="name" maxlength="40">
+    </div>
+
+    <div class="field">
+      <label for="tagline">한 줄 소개 <span class="hint">(선택)</span></label>
+      <input type="text" id="tagline" maxlength="60">
+    </div>
+
+    <div class="field">
+      <label>제품의 USP <span class="hint">최대 3개 · 비워 두면 표시되지 않아요</span></label>
+      <div id="uspInputs"></div>
+    </div>
+
+    <div class="field">
+      <label for="caution">주의사항 <span class="hint">한 줄에 하나씩</span></label>
+      <textarea id="caution" rows="6"></textarea>
+    </div>
+
+    <div class="buttons">
+      <button type="button" id="btnSample">예시 다시 넣기</button>
+      <button type="button" id="btnClear">모두 지우기</button>
+    </div>
+    <div class="buttons" style="margin-top:8px">
+      <button type="button" class="primary" id="btnCopy">미리보기 HTML 복사</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </aside>
+
+  <!-- ===== 미리보기 ===== -->
+  <main class="preview-wrap">
+    <div class="preview-label">미리보기</div>
+    <article class="page" id="page">
+      <header class="hero">
+        <div class="eyebrow">NEW ARRIVAL</div>
+        <h2 id="pvName"></h2>
+        <p class="tagline" id="pvTagline"></p>
+        <div class="visual">제품 이미지 자리</div>
+      </header>
+
+      <section class="section" id="pvUspSection">
+        <div class="section-title">
+          <div class="en">WHY THIS PRODUCT</div>
+          <h3 id="pvUspHeading"></h3>
+        </div>
+        <div class="usp-list" id="pvUspList"></div>
+      </section>
+
+      <section class="section summary" id="pvSummary">
+        <div class="section-title">
+          <div class="en">KEY POINTS</div>
+          <h3>한눈에 보는 핵심 포인트</h3>
+        </div>
+        <div class="pills" id="pvPills"></div>
+      </section>
+
+      <section class="section caution" id="pvCautionSection">
+        <div class="box">
+          <h4>⚠ 구매 및 사용 전 주의사항</h4>
+          <ul id="pvCaution"></ul>
+        </div>
+      </section>
+
+      <div class="foot">본 페이지는 초안이며, 실제 이미지와 문구는 변경될 수 있습니다.</div>
+    </article>
+  </main>
+</div>
+
+<script>
+  // 지어낸 예시 제품 정보
+  const SAMPLE = {
+    name: "숲결 무선 미니 가습기",
+    tagline: "책상 위에 작은 숲 하나, 하루 종일 촉촉하게",
+    usps: [
+      { title: "선 없이 최대 12시간 연속 분무",
+        desc: "2,000mAh 배터리를 내장해 한 번 충전으로 하루 업무 시간 내내 사용할 수 있어요.\nUSB-C 충전으로 노트북에서도 바로 충전됩니다." },
+      { title: "도서관보다 조용한 24dB",
+        desc: "초음파 진동판을 새로 설계해 소음을 줄였어요. 잠들기 전 머리맡에 두어도 신경 쓰이지 않습니다." },
+      { title: "통째로 물세척하는 분리형 물통",
+        desc: "물통과 분무구가 완전히 분리되어 구석구석 씻을 수 있어요. 물때 걱정 없이 위생적으로 관리하세요." }
+    ],
+    caution:
+      "정제수 또는 끓여서 식힌 물만 사용해 주세요.\n" +
+      "아로마 오일 등 첨가제를 넣으면 고장의 원인이 될 수 있습니다.\n" +
+      "물통에 물을 오래 보관하지 말고 매일 갈아 주세요.\n" +
+      "어린이의 손이 닿지 않는 곳에 두고 사용해 주세요.\n" +
+      "충전 중에는 물이 닿지 않도록 주의해 주세요."
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const uspWrap = $("uspInputs");
+  const uspFields = [];
+
+  // USP 입력칸 3개 생성
+  for (let i = 0; i < 3; i++) {
+    const block = document.createElement("div");
+    block.className = "usp-block";
+    block.innerHTML = `
+      <div class="num">USP ${i + 1}</div>
+      <input type="text" maxlength="40" placeholder="핵심 장점 (예: 12시간 연속 사용)">
+      <textarea maxlength="160" placeholder="자세한 설명 (선택)"></textarea>
+      <div class="counter"><span>0</span> / 160</div>`;
+    uspWrap.appendChild(block);
+    const title = block.querySelector("input");
+    const desc = block.querySelector("textarea");
+    const count = block.querySelector(".counter span");
+    desc.addEventListener("input", () => { count.textContent = desc.value.length; });
+    uspFields.push({ title, desc, count });
+  }
+
+  function setEmpty(el, text, placeholder) {
+    el.textContent = text || placeholder;
+    el.classList.toggle("empty", !text);
+  }
+
+  function render() {
+    const name = $("name").value.trim();
+    const tagline = $("tagline").value.trim();
+
+    setEmpty($("pvName"), name, "제품명을 입력해 주세요");
+    $("pvTagline").textContent = tagline;
+    $("pvTagline").style.display = tagline ? "" : "none";
+    document.title = name ? `${name} · 상세페이지 초안` : "제품 상세페이지 초안 도구";
+
+    // USP
+    const usps = uspFields
+      .map(f => ({ title: f.title.value.trim(), desc: f.desc.value.trim() }))
+      .filter(u => u.title || u.desc);
+
+    const list = $("pvUspList");
+    list.innerHTML = "";
+    const pills = $("pvPills");
+    pills.innerHTML = "";
+
+    if (usps.length === 0) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.style.textAlign = "center";
+      p.textContent = "USP를 입력하면 이곳에 표시됩니다.";
+      list.appendChild(p);
+      $("pvSummary").style.display = "none";
+    } else {
+      $("pvSummary").style.display = "";
+      usps.forEach((u, i) => {
+        const card = document.createElement("div");
+        card.className = "usp-card";
+
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.innerHTML = `<small>POINT</small><span>${String(i + 1).padStart(2, "0")}</span>`;
+
+        const body = document.createElement("div");
+        const h4 = document.createElement("h4");
+        setEmpty(h4, u.title, "장점 제목을 입력해 주세요");
+        body.appendChild(h4);
+        if (u.desc) {
+          const p = document.createElement("p");
+          p.textContent = u.desc;
+          body.appendChild(p);
+        }
+        card.append(badge, body);
+        list.appendChild(card);
+
+        if (u.title) {
+          const pill = document.createElement("span");
+          pill.className = "pill";
+          pill.textContent = "✓ " + u.title;
+          pills.appendChild(pill);
+        }
+      });
+      if (!pills.children.length) $("pvSummary").style.display = "none";
+    }
+
+    const count = usps.length;
+    $("pvUspHeading").textContent =
+      count ? `${name || "이 제품"}을(를) 선택해야 하는 ${count}가지 이유`
+            : `${name || "이 제품"}을(를) 선택해야 하는 이유`;
+
+    // 주의사항
+    const lines = $("caution").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const ul = $("pvCaution");
+    ul.innerHTML = "";
+    if (lines.length === 0) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "주의사항을 입력하면 이곳에 표시됩니다.";
+      ul.appendChild(li);
+    } else {
+      lines.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+    }
+  }
+
+  function fill(data) {
+    $("name").value = data.name;
+    $("tagline").value = data.tagline;
+    uspFields.forEach((f, i) => {
+      f.title.value = data.usps[i]?.title || "";
+      f.desc.value = data.usps[i]?.desc || "";
+      f.count.textContent = f.desc.value.length;
+    });
+    $("caution").value = data.caution;
+    render();
+  }
+
+  function toast(msg) {
+    $("toast").textContent = msg;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => { $("toast").textContent = ""; }, 2500);
+  }
+
+  document.querySelector(".editor").addEventListener("input", render);
+
+  $("btnSample").addEventListener("click", () => { fill(SAMPLE); toast("예시 제품 정보를 다시 넣었어요."); });
+  $("btnClear").addEventListener("click", () => {
+    if (!confirm("입력한 내용을 모두 지울까요?")) return;
+    fill({ name: "", tagline: "", usps: [], caution: "" });
+    toast("모두 지웠어요.");
+  });
+
+  $("btnCopy").addEventListener("click", async () => {
+    const styles = document.querySelector("style").outerHTML;
+    const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${document.title}</title>${styles}</head><body style="padding:24px">${$("page").outerHTML}</body></html>`;
+    try {
+      await navigator.clipboard.writeText(html);
+      toast("미리보기 HTML을 클립보드에 복사했어요.");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = html;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("미리보기 HTML을 클립보드에 복사했어요."); }
+      catch (err) { toast("복사하지 못했어요. 브라우저 권한을 확인해 주세요."); }
+      ta.remove();
+    }
+  });
+
+  fill(SAMPLE);
+</script>
+</body>
+</html>
