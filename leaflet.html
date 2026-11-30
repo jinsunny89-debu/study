@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공기청정기 리플릿 초안 도구</title>
+<style>
+  :root {
+    --bg: #eef1f3;
+    --panel: #ffffff;
+    --ink: #17212b;
+    --muted: #66717c;
+    --line: #dde3e8;
+    --brand: #1b6fa8;
+    --brand-dark: #0f4a73;
+    --brand-soft: #e7f2fa;
+    --mint: #3fb8a0;
+    --cta: #ff7a3d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    height: 100vh;
+  }
+
+  /* ---------- 입력 영역 ---------- */
+  .editor {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 26px 24px 40px;
+    overflow-y: auto;
+  }
+  .editor h1 { font-size: 18px; margin: 0 0 4px; }
+  .editor .sub { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
+  .group-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--brand);
+    letter-spacing: .05em;
+    margin: 26px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .hint { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+  input[type="text"], textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 14px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f9fbfc;
+    color: var(--ink);
+  }
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .feat-block {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .feat-block .num { font-size: 12px; font-weight: 700; color: var(--brand); margin-bottom: 5px; }
+  .feat-block input { margin-bottom: 6px; }
+  .feat-block textarea { min-height: 48px; }
+
+  .actions {
+    position: sticky;
+    top: -26px;
+    background: var(--panel);
+    padding: 10px 0 12px;
+    margin: -10px 0 4px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 6px;
+  }
+  button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { background: #f3f6f8; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  button.primary:hover { background: var(--brand-dark); }
+  .status {
+    font-size: 12px;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    background: #e8f6f1;
+    color: #1f7a63;
+  }
+  .status.over { background: #fdecec; color: #b42323; font-weight: 700; }
+
+  /* ---------- 미리보기 영역 ---------- */
+  .preview-wrap {
+    overflow: auto;
+    padding: 28px 24px 48px;
+  }
+  .preview-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 auto 10px;
+    text-align: center;
+  }
+  .sheet-holder {
+    margin: 0 auto;
+    position: relative;
+  }
+  .sheet {
+    width: 210mm;
+    height: 297mm;
+    background: #fff;
+    box-shadow: 0 10px 40px rgba(16, 40, 60, .15);
+    transform-origin: top left;
+    position: absolute;
+    top: 0; left: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet > * { flex-shrink: 0; }
+
+  /* 리플릿 내부 */
+  .lf-hero {
+    background: linear-gradient(155deg, #1b6fa8 0%, #0f4a73 70%, #0b3a5c 100%);
+    color: #fff;
+    padding: 15mm 14mm 11mm;
+    position: relative;
+    overflow: hidden;
+  }
+  .lf-hero::after {
+    content: "";
+    position: absolute;
+    right: -30mm; top: -30mm;
+    width: 90mm; height: 90mm;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(63,184,160,.35), rgba(63,184,160,0) 70%);
+  }
+  .lf-tag {
+    display: inline-block;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: .12em;
+    background: var(--mint);
+    color: #fff;
+    border-radius: 999px;
+    padding: 1.2mm 4mm;
+    margin-bottom: 5mm;
+    position: relative;
+    z-index: 1;
+  }
+  .lf-headline {
+    font-size: 30pt;
+    font-weight: 900;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    margin: 0 0 4.5mm;
+    white-space: pre-line;
+    word-break: keep-all;
+    position: relative;
+    z-index: 1;
+  }
+  .lf-subcopy {
+    font-size: 12pt;
+    opacity: .9;
+    margin: 0;
+    max-width: 150mm;
+    word-break: keep-all;
+    white-space: pre-line;
+    position: relative;
+    z-index: 1;
+  }
+
+  .lf-product {
+    display: grid;
+    grid-template-columns: 62mm 1fr;
+    gap: 9mm;
+    align-items: center;
+    padding: 9mm 14mm 6mm;
+  }
+  .lf-visual {
+    height: 72mm;
+    border-radius: 6mm;
+    background: linear-gradient(180deg, #f2f7fb, #e2edf5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3mm;
+  }
+  .purifier {
+    width: 26mm;
+    height: 50mm;
+    border-radius: 6mm 6mm 4mm 4mm;
+    background: #fff;
+    box-shadow: 0 2mm 5mm rgba(16,40,60,.15);
+    position: relative;
+  }
+  .purifier::before {
+    content: "";
+    position: absolute;
+    left: 4mm; right: 4mm; top: 4mm;
+    height: 3mm;
+    border-radius: 2mm;
+    background: repeating-linear-gradient(90deg, #c9d6e0 0 1mm, transparent 1mm 2mm);
+  }
+  .purifier::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 11mm;
+    width: 5mm; height: 5mm;
+    margin-left: -2.5mm;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 3mm rgba(63,184,160,.8);
+  }
+  .purifier .grille {
+    position: absolute;
+    left: 4mm; right: 4mm; bottom: 5mm; top: 21mm;
+    border-radius: 2mm;
+    background: repeating-linear-gradient(0deg, #dfe8ef 0 .8mm, transparent .8mm 2mm);
+  }
+  .lf-visual small { font-size: 8pt; color: #8a98a5; }
+
+  .lf-name-en { font-size: 9pt; color: var(--brand); font-weight: 800; letter-spacing: .15em; }
+  .lf-name { font-size: 21pt; font-weight: 900; margin: 1mm 0 4mm; line-height: 1.25; word-break: keep-all; }
+  .lf-specs { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  .lf-specs th, .lf-specs td {
+    text-align: left;
+    padding: 1.8mm 0;
+    border-bottom: 0.3mm solid var(--line);
+    vertical-align: top;
+    word-break: keep-all;
+  }
+  .lf-specs th { width: 26mm; color: var(--muted); font-weight: 600; }
+  .lf-specs td { font-weight: 600; }
+
+  .lf-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+    padding: 2mm 14mm 7mm;
+  }
+  .lf-feat {
+    background: var(--brand-soft);
+    border-radius: 4mm;
+    padding: 5mm 4.5mm;
+  }
+  .lf-feat .no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 8mm; height: 8mm;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-size: 9pt;
+    font-weight: 800;
+    margin-bottom: 2.5mm;
+  }
+  .lf-feat h4 { font-size: 11.5pt; margin: 0 0 1.5mm; line-height: 1.35; word-break: keep-all; }
+  .lf-feat p { font-size: 9pt; margin: 0; color: #43505c; word-break: keep-all; white-space: pre-line; }
+
+  .lf-spacer { flex: 1 1 auto !important; flex-shrink: 1 !important; min-height: 0; }
+
+  .lf-cta {
+    background: #0b3a5c;
+    color: #fff;
+    padding: 9mm 14mm 10mm;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8mm;
+    align-items: center;
+  }
+  .lf-price { margin-bottom: 2.5mm; }
+  .lf-price .old { font-size: 10pt; opacity: .6; text-decoration: line-through; margin-right: 2mm; }
+  .lf-price .now { font-size: 20pt; font-weight: 900; color: #ffd27a; }
+  .lf-benefit {
+    font-size: 13pt;
+    font-weight: 800;
+    margin: 0 0 4mm;
+    word-break: keep-all;
+    white-space: pre-line;
+  }
+  .lf-button {
+    display: inline-block;
+    background: var(--cta);
+    color: #fff;
+    font-size: 13pt;
+    font-weight: 900;
+    border-radius: 999px;
+    padding: 3mm 8mm;
+  }
+  .lf-contact { font-size: 9pt; opacity: .8; margin-top: 3.5mm; }
+  .lf-contact span + span::before { content: "·"; margin: 0 2mm; }
+  .lf-qr {
+    width: 28mm;
+    height: 28mm;
+    background: #fff;
+    border-radius: 2mm;
+    color: #8a98a5;
+    font-size: 8pt;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 2mm solid #fff;
+    outline: 0.4mm dashed #b8c4ce;
+    outline-offset: -2mm;
+  }
+
+  .empty { color: #a7b2bc !important; font-style: italic; }
+  .lf-hero .empty, .lf-cta .empty { color: rgba(255,255,255,.55) !important; }
+
+  @media (max-width: 960px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .editor { border-right: none; border-bottom: 1px solid var(--line); }
+    .actions { top: 0; }
+  }
+
+  /* ---------- 인쇄 ---------- */
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { height: auto; background: #fff; }
+    .editor, .preview-label { display: none !important; }
+    .app { display: block; height: auto; }
+    .preview-wrap { padding: 0; overflow: visible; }
+    .sheet-holder { width: 210mm !important; height: 297mm !important; margin: 0; }
+    .sheet {
+      position: static;
+      transform: none !important;
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 입력 ===== -->
+  <aside class="editor">
+    <h1>공기청정기 리플릿 만들기</h1>
+    <p class="sub">왼쪽에 입력하면 오른쪽 A4 리플릿에 바로 반영됩니다.</p>
+
+    <div class="actions">
+      <button type="button" class="primary" id="btnPrint">인쇄하기</button>
+      <button type="button" id="btnSample">예시 다시 넣기</button>
+      <button type="button" id="btnClear">모두 지우기</button>
+    </div>
+    <div class="status" id="status">A4 한 장 안에 잘 들어가요.</div>
+
+    <div class="group-title">상단 · 헤드카피</div>
+    <div class="field">
+      <label for="tag">작은 머리말 <span class="hint">(선택)</span></label>
+      <input type="text" id="tag" maxlength="20">
+    </div>
+    <div class="field">
+      <label for="headline">헤드카피 <span class="hint">줄바꿈 가능</span></label>
+      <textarea id="headline" rows="2" maxlength="60"></textarea>
+    </div>
+    <div class="field">
+      <label for="subcopy">서브카피</label>
+      <textarea id="subcopy" rows="2" maxlength="120"></textarea>
+    </div>
+
+    <div class="group-title">제품 정보</div>
+    <div class="field">
+      <label for="nameEn">영문 표기 <span class="hint">(선택)</span></label>
+      <input type="text" id="nameEn" maxlength="30">
+    </div>
+    <div class="field">
+      <label for="name">제품명</label>
+      <input type="text" id="name" maxlength="30">
+    </div>
+    <div class="field">
+      <label for="specs">주요 사양 <span class="hint">한 줄에 "항목: 내용"</span></label>
+      <textarea id="specs" rows="5"></textarea>
+    </div>
+
+    <div class="group-title">핵심 기능 (최대 3개)</div>
+    <div id="featInputs"></div>
+
+    <div class="group-title">하단 · CTA</div>
+    <div class="row2">
+      <div class="field">
+        <label for="priceOld">정가 <span class="hint">(선택)</span></label>
+        <input type="text" id="priceOld" maxlength="20">
+      </div>
+      <div class="field">
+        <label for="priceNow">판매가</label>
+        <input type="text" id="priceNow" maxlength="20">
+      </div>
+    </div>
+    <div class="field">
+      <label for="benefit">혜택 문구</label>
+      <textarea id="benefit" rows="2" maxlength="60"></textarea>
+    </div>
+    <div class="field">
+      <label for="ctaBtn">행동 유도 문구 <span class="hint">버튼 모양으로 표시</span></label>
+      <input type="text" id="ctaBtn" maxlength="30">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="phone">연락처</label>
+        <input type="text" id="phone" maxlength="30">
+      </div>
+      <div class="field">
+        <label for="web">홈페이지</label>
+        <input type="text" id="web" maxlength="40">
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== 미리보기 ===== -->
+  <main class="preview-wrap" id="previewWrap">
+    <div class="preview-label">미리보기 · A4 (210 × 297mm)</div>
+    <div class="sheet-holder" id="holder">
+      <article class="sheet" id="sheet">
+        <header class="lf-hero">
+          <div class="lf-tag" id="pvTag"></div>
+          <h2 class="lf-headline" id="pvHeadline"></h2>
+          <p class="lf-subcopy" id="pvSubcopy"></p>
+        </header>
+
+        <section class="lf-product">
+          <div class="lf-visual">
+            <div class="purifier"><div class="grille"></div></div>
+            <small>제품 이미지 자리</small>
+          </div>
+          <div>
+            <div class="lf-name-en" id="pvNameEn"></div>
+            <h3 class="lf-name" id="pvName"></h3>
+            <table class="lf-specs"><tbody id="pvSpecs"></tbody></table>
+          </div>
+        </section>
+
+        <section class="lf-features" id="pvFeatures"></section>
+
+        <div class="lf-spacer"></div>
+
+        <footer class="lf-cta">
+          <div>
+            <div class="lf-price" id="pvPrice"></div>
+            <p class="lf-benefit" id="pvBenefit"></p>
+            <div class="lf-button" id="pvCtaBtn"></div>
+            <div class="lf-contact" id="pvContact"></div>
+          </div>
+          <div class="lf-qr">QR 코드<br>자리</div>
+        </footer>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+  // 지어낸 예시 내용 (실제 제품·회사가 아닙니다)
+  const SAMPLE = {
+    tag: "NEW 2026",
+    headline: "창문을 닫아도\n숲속 공기처럼.",
+    subcopy: "초미세먼지 0.01㎛까지 걸러내는 3중 필터로 33평 거실도 12분이면 맑아집니다.",
+    nameEn: "MALGEUMSUM AIR S7",
+    name: "맑음숨 에어 S7 공기청정기",
+    specs:
+      "적용 면적: 109㎡ (33평)\n" +
+      "필터 구성: 프리필터 + H13 헤파 + 탈취 필터\n" +
+      "운전 소음: 19 ~ 48dB\n" +
+      "소비 전력: 45W\n" +
+      "크기: 300 × 300 × 620mm",
+    features: [
+      { title: "3중 H13 헤파 필터", desc: "꽃가루·초미세먼지·생활 냄새까지 한 번에 걸러냅니다." },
+      { title: "4색 공기질 표시등", desc: "지금 우리 집 공기 상태를 색깔로 바로 알 수 있어요." },
+      { title: "19dB 수면 모드", desc: "속삭임보다 조용해 아이 방, 침실에도 부담 없어요." }
+    ],
+    priceOld: "459,000원",
+    priceNow: "359,000원",
+    benefit: "12월 31일까지 구매하면\n교체 필터 1세트 무료 증정",
+    ctaBtn: "가까운 매장에서 지금 체험하기",
+    phone: "고객센터 1588-0000",
+    web: "www.malgeumsum.example"
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const featFields = [];
+
+  for (let i = 0; i < 3; i++) {
+    const block = document.createElement("div");
+    block.className = "feat-block";
+    block.innerHTML = `
+      <div class="num">기능 ${i + 1}</div>
+      <input type="text" maxlength="24" placeholder="기능 이름 (예: 19dB 수면 모드)">
+      <textarea maxlength="70" placeholder="짧은 설명"></textarea>`;
+    $("featInputs").appendChild(block);
+    featFields.push({ title: block.querySelector("input"), desc: block.querySelector("textarea") });
+  }
+
+  const v = (id) => $(id).value.trim();
+
+  function setText(el, text, placeholder) {
+    el.textContent = text || placeholder;
+    el.classList.toggle("empty", !text);
+  }
+
+  function render() {
+    // 상단
+    const tag = v("tag");
+    $("pvTag").textContent = tag;
+    $("pvTag").style.display = tag ? "" : "none";
+    setText($("pvHeadline"), v("headline"), "헤드카피를 입력해 주세요");
+    setText($("pvSubcopy"), v("subcopy"), "서브카피를 입력해 주세요");
+
+    // 제품
+    const nameEn = v("nameEn");
+    $("pvNameEn").textContent = nameEn;
+    $("pvNameEn").style.display = nameEn ? "" : "none";
+    setText($("pvName"), v("name"), "제품명을 입력해 주세요");
+
+    const specs = $("specs").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const tbody = $("pvSpecs");
+    tbody.innerHTML = "";
+    if (!specs.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 2;
+      td.className = "empty";
+      td.textContent = "주요 사양을 입력하면 이곳에 표시됩니다.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      specs.forEach(line => {
+        const idx = line.search(/[:：]/);
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        const td = document.createElement("td");
+        if (idx > -1) {
+          th.textContent = line.slice(0, idx).trim();
+          td.textContent = line.slice(idx + 1).trim();
+        } else {
+          th.textContent = "·";
+          td.textContent = line;
+        }
+        tr.append(th, td);
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 기능
+    const feats = featFields
+      .map(f => ({ title: f.title.value.trim(), desc: f.desc.value.trim() }))
+      .filter(f => f.title || f.desc);
+    const fw = $("pvFeatures");
+    fw.innerHTML = "";
+    fw.style.display = feats.length ? "" : "none";
+    fw.style.gridTemplateColumns = `repeat(${Math.max(feats.length, 1)}, 1fr)`;
+    feats.forEach((f, i) => {
+      const card = document.createElement("div");
+      card.className = "lf-feat";
+      const no = document.createElement("div");
+      no.className = "no";
+      no.textContent = String(i + 1).padStart(2, "0");
+      const h4 = document.createElement("h4");
+      setText(h4, f.title, "기능 이름");
+      card.append(no, h4);
+      if (f.desc) {
+        const p = document.createElement("p");
+        p.textContent = f.desc;
+        card.appendChild(p);
+      }
+      fw.appendChild(card);
+    });
+
+    // CTA
+    const price = $("pvPrice");
+    price.innerHTML = "";
+    if (v("priceOld")) {
+      const o = document.createElement("span");
+      o.className = "old";
+      o.textContent = v("priceOld");
+      price.appendChild(o);
+    }
+    if (v("priceNow")) {
+      const n = document.createElement("span");
+      n.className = "now";
+      n.textContent = v("priceNow");
+      price.appendChild(n);
+    }
+    price.style.display = price.children.length ? "" : "none";
+
+    setText($("pvBenefit"), v("benefit"), "혜택 문구를 입력해 주세요");
+    setText($("pvCtaBtn"), v("ctaBtn"), "행동 유도 문구");
+
+    const contact = $("pvContact");
+    contact.innerHTML = "";
+    [v("phone"), v("web")].filter(Boolean).forEach(t => {
+      const s = document.createElement("span");
+      s.textContent = t;
+      contact.appendChild(s);
+    });
+    contact.style.display = contact.children.length ? "" : "none";
+
+    checkOverflow();
+  }
+
+  function checkOverflow() {
+    const sheet = $("sheet");
+    const over = sheet.scrollHeight > sheet.clientHeight + 1;
+    const st = $("status");
+    st.classList.toggle("over", over);
+    st.textContent = over
+      ? "내용이 A4 한 장을 넘어요. 넘친 부분은 인쇄되지 않으니 글을 줄여 주세요."
+      : "A4 한 장 안에 잘 들어가요.";
+  }
+
+  // 화면 크기에 맞춰 A4 미리보기 축소
+  function fit() {
+    const sheet = $("sheet");
+    const holder = $("holder");
+    const wrap = $("previewWrap");
+    sheet.style.transform = "none";
+    const w = sheet.offsetWidth, h = sheet.offsetHeight;
+    const avail = wrap.clientWidth - 48;
+    const scale = Math.min(1, avail / w);
+    sheet.style.transform = `scale(${scale})`;
+    holder.style.width = w * scale + "px";
+    holder.style.height = h * scale + "px";
+  }
+
+  function fill(d) {
+    ["tag", "headline", "subcopy", "nameEn", "name", "specs",
+     "priceOld", "priceNow", "benefit", "ctaBtn", "phone", "web"]
+      .forEach(k => { $(k).value = d[k] || ""; });
+    featFields.forEach((f, i) => {
+      f.title.value = d.features?.[i]?.title || "";
+      f.desc.value = d.features?.[i]?.desc || "";
+    });
+    render();
+  }
+
+  document.querySelector(".editor").addEventListener("input", render);
+  window.addEventListener("resize", fit);
+
+  $("btnPrint").addEventListener("click", () => window.print());
+  $("btnSample").addEventListener("click", () => fill(SAMPLE));
+  $("btnClear").addEventListener("click", () => {
+    if (confirm("입력한 내용을 모두 지울까요?")) fill({});
+  });
+
+  fill(SAMPLE);
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); checkOverflow(); });
+</script>
+</body>
+</html>
